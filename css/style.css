@@ -980,6 +980,8 @@ select:focus-visible, textarea:focus-visible {
 
   .panel { padding: 18px 16px; border-radius: 12px; }
   .panel-head { margin-bottom: 16px; padding-bottom: 14px; }
+  .panel-head { flex-wrap: wrap; }
+  .panel-head .admin-only { width: 100%; justify-content: center; }
   .action-bar { flex-direction: column; align-items: stretch; padding: 12px; }
   .action-bar .btn { width: 100%; }
   .totals-box table { min-width: 0; width: 100%; }
