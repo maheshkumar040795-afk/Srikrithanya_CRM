@@ -518,6 +518,7 @@ function applyClientToBuyerFields(clientId) {
   document.getElementById("f_buyerAddress").value = client.address || "";
   if (client.email) document.getElementById("f_buyerEmail").value = client.email;
   if (client.contact) document.getElementById("f_buyerPhone").value = client.contact;
+  if (client.gstin) document.getElementById("f_buyerGstin").value = client.gstin;
 }
 
 function wireBuyerAutocomplete() {

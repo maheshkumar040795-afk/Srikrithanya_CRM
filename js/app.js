@@ -75,6 +75,8 @@ function closeSidebar() {
   if (profile.role === "admin") {
     document.getElementById("staffNavItem").style.display = "flex";
     document.getElementById("financeNavItem").style.display = "flex";
+    // Admin-only "+ Add as Client" buttons on the Invoice / BOQ-Quotation forms.
+    document.querySelectorAll(".admin-only").forEach(el => { el.style.display = "inline-flex"; });
   }
   if (profile.role === "accountant") {
     // Accountant gets Finance (it's their screen) but not Clients/BOQ/AMC/Staff Access.
@@ -114,6 +116,13 @@ function closeSidebar() {
   document.getElementById("previewBtn").addEventListener("click", () => openPreview());
   document.getElementById("printBtn").addEventListener("click", printInvoice);
   wireBuyerAutocomplete();
+  document.getElementById("invoiceAddAsClientBtn").addEventListener("click", (e) => addClientFromDocFields({
+    name: document.getElementById("f_buyerName").value,
+    address: document.getElementById("f_buyerAddress").value,
+    gstin: document.getElementById("f_buyerGstin").value,
+    email: document.getElementById("f_buyerEmail").value,
+    contact: document.getElementById("f_buyerPhone").value
+  }, e.currentTarget));
   wireInvoiceGstTypeControls();
   wireTermsToggle("f", () => fetchLastTermsFrom("invoices"));
 
@@ -195,6 +204,18 @@ function closeSidebar() {
     return fetchLastTermsFrom("boqs", x => (x.docType === "QUOTATION" ? "QUOTATION" : "BOQ") === dt);
   });
   wireBoqClientAutocomplete();
+  document.getElementById("boqAddAsClientBtn").addEventListener("click", (e) => {
+    // BOQ has a single "Phone / Email" box — route it to the right client field.
+    const contactVal = document.getElementById("b_clientContact").value.trim();
+    const isEmail = contactVal.includes("@");
+    addClientFromDocFields({
+      name: document.getElementById("b_clientName").value,
+      address: document.getElementById("b_clientAddress").value,
+      gstin: document.getElementById("b_clientGstin").value,
+      email: isEmail ? contactVal : "",
+      contact: isEmail ? "" : contactVal
+    }, e.currentTarget);
+  });
   wireBoqSearch();
   startNewBoq();
 

@@ -175,3 +175,50 @@ function wireClientSearch() {
     renderClientsTable(q ? clientsCache.filter(c => (c.name || "").toLowerCase().includes(q) || (c.clientId || "").toLowerCase().includes(q)) : clientsCache);
   });
 }
+
+// ---------------- "+ Add as Client" from Invoice / BOQ-Quotation forms (admin only) ----------------
+// Creates a new client record from whatever is typed in the document's buyer/client fields,
+// so admin doesn't have to re-enter the same details on the Clients screen.
+async function addClientFromDocFields(fields, btn) {
+  if (window.currentUserRole !== "admin") { showToast("Only admin can add clients.", "error"); return; }
+  const name = (fields.name || "").trim();
+  if (!name) { showToast("Enter the client name first.", "error"); return; }
+
+  try {
+    if (!clientsCache.length) await loadClientsCache();
+  } catch (err) { console.error(err); }
+  const existing = clientsCache.find(c => (c.name || "").trim().toLowerCase() === name.toLowerCase());
+  if (existing) { showToast(`"${existing.name}" is already in Clients.`, "error"); return; }
+
+  const data = {
+    clientId: "",
+    name,
+    address: (fields.address || "").trim(),
+    email: (fields.email || "").trim(),
+    contact: (fields.contact || "").trim(),
+    gstin: (fields.gstin || "").trim().toUpperCase(),
+    bankName: "",
+    bankAccount: "",
+    ifsc: ""
+  };
+
+  const original = btn ? btn.textContent : "";
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>'; }
+  try {
+    const user = auth.currentUser;
+    await db.collection("clients").add(Object.assign({}, data, {
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      createdBy: user ? user.email : null
+    }));
+    await loadClientsCache(); // autocomplete on Invoice/BOQ picks it up immediately
+    if (document.getElementById("clientsView") && document.getElementById("clientsView").style.display !== "none") {
+      renderClientsTable(clientsCache);
+    }
+    showToast(`"${name}" added to Clients.`, "success");
+  } catch (err) {
+    console.error(err);
+    showToast(friendlyFirestoreError(err, "save"), "error");
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = original; }
+  }
+}

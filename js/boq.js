@@ -462,6 +462,7 @@ function wireBoqClientAutocomplete() {
     document.getElementById("b_clientAddress").value = client.address || "";
     if (client.contact) document.getElementById("b_clientContact").value = client.contact;
     else if (client.email) document.getElementById("b_clientContact").value = client.email;
+    if (client.gstin) document.getElementById("b_clientGstin").value = client.gstin;
   };
 
   const refresh = () => {
