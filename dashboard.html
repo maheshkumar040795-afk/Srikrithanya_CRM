@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#150d0e" />
-<link rel="stylesheet" href="css/style.css?v=14" />
+<link rel="stylesheet" href="css/style.css?v=15" />
 </head>
 <body>
 
@@ -1127,6 +1127,10 @@
             <label>Next Cycle Date <span class="label-opt">(auto-filled, editable)</span></label>
             <input type="date" id="amc_nextCycleDate" />
           </div>
+          <div class="field">
+            <label>Description <span class="label-opt">(optional)</span></label>
+            <textarea id="amc_description" rows="4" placeholder="e.g.&#10;Site: Ambattur warehouse, 2 blocks.&#10;Covers: hydrant pump, sprinkler line, 24 extinguishers.&#10;Contact on site before each visit."></textarea>
+          </div>
           <div class="action-bar" style="margin-top:4px;">
             <button class="btn btn-primary" id="saveAmcBtn" style="width:auto;">Save Contract</button>
             <button class="btn btn-ghost" id="cancelAmcEditBtn" style="display:none;">Cancel edit</button>
@@ -1140,7 +1144,7 @@
             <button type="button" class="amc-subtab" data-cycle="annual">Annual <span class="badge-count" id="amcCountAnnual" style="display:none;"></span></button>
           </div>
           <div class="search-bar">
-            <input type="text" id="amcSearch" placeholder="Search by client name…" />
+            <input type="text" id="amcSearch" placeholder="Search by client name or description…" />
           </div>
           <div class="action-bar" style="margin-top:0; margin-bottom:16px;">
             <button class="btn btn-ghost" id="downloadAmcPdfBtn">⬇ Download PDF</button>
@@ -2036,7 +2040,7 @@
 <script src="js/deliverychallan.js?v=11"></script>
 <script src="js/voucher.js?v=9"></script>
 <script src="js/idcards.js?v=11"></script>
-<script src="js/amc.js"></script>
+<script src="js/amc.js?v=15"></script>
 <script src="js/amc-finance.js"></script>
 <script src="js/invoice-payments.js"></script>
 <script src="js/employees.js"></script>

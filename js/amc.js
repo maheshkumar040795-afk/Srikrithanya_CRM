@@ -194,7 +194,7 @@ function getFilteredAmcList() {
   const q = document.getElementById("amcSearch").value.trim().toLowerCase();
   return amcCache
     .filter(e => e.cycle === currentAmcCycleTab)
-    .filter(e => !q || (e.clientName || "").toLowerCase().includes(q));
+    .filter(e => !q || (e.clientName || "").toLowerCase().includes(q) || (e.description || "").toLowerCase().includes(q));
 }
 
 function applyAmcFiltersAndRender() {
@@ -210,7 +210,7 @@ function amcExportRows(list) {
       e.clientName || "", AMC_CYCLE_LABELS[e.cycle] || e.cycle || "",
       fmtDate(e.startDate), fmtDate(e.endDate),
       e.nextCycleDate ? fmtDate(e.nextCycleDate) : "—",
-      fmtDate(s.dueDate), amcStatusLabel(s), e.createdBy || ""
+      fmtDate(s.dueDate), amcStatusLabel(s), e.description || "", e.createdBy || ""
     ];
   });
 }
@@ -219,10 +219,10 @@ function downloadAmcExcel() {
   const list = getFilteredAmcList();
   downloadRowsAsExcel(
     "AMC",
-    ["Client Name", "Cycle", "Start Date", "End Date", "Next Cycle Date", "Due Date", "Status", "Created By"],
+    ["Client Name", "Cycle", "Start Date", "End Date", "Next Cycle Date", "Due Date", "Status", "Description", "Created By"],
     amcExportRows(list),
     `AMC-${AMC_CYCLE_LABELS[currentAmcCycleTab] || currentAmcCycleTab}-${todayISO()}.xlsx`,
-    [24, 12, 12, 12, 14, 12, 12, 16]
+    [24, 12, 12, 12, 14, 12, 12, 50, 16]
   );
 }
 
@@ -230,10 +230,18 @@ function downloadAmcPdf() {
   const list = getFilteredAmcList();
   downloadRowsAsPdf(
     `AMC Contracts — ${AMC_CYCLE_LABELS[currentAmcCycleTab] || currentAmcCycleTab}`,
-    ["Client Name", "Cycle", "Start Date", "End Date", "Next Cycle Date", "Due Date", "Status", "Created By"],
+    ["Client Name", "Cycle", "Start Date", "End Date", "Next Cycle Date", "Due Date", "Status", "Description", "Created By"],
     amcExportRows(list),
     `AMC-${AMC_CYCLE_LABELS[currentAmcCycleTab] || currentAmcCycleTab}-${todayISO()}.pdf`
   );
+}
+
+/** Description under the client name: first two lines, with "Read more" when there is more. */
+function amcDescriptionHtml(entry) {
+  const text = String(entry.description || "").trim();
+  if (!text) return "";
+  return `<div class="amc-desc">${escapeHtml(text)}</div>` +
+    `<button type="button" class="amc-desc-more" aria-expanded="false">Read more</button>`;
 }
 
 function renderAmcTable(list) {
@@ -250,7 +258,7 @@ function renderAmcTable(list) {
     const tr = document.createElement("tr");
     if (s.status === "due" || s.status === "overdue") tr.classList.add("amc-row-alert");
     tr.innerHTML = `
-      <td><strong>${escapeHtml(e.clientName)}</strong></td>
+      <td><strong>${escapeHtml(e.clientName)}</strong>${amcDescriptionHtml(e)}</td>
       <td>${fmtDate(e.startDate)}</td>
       <td>${fmtDate(e.endDate)}</td>
       <td>${e.nextCycleDate ? fmtDate(e.nextCycleDate) : "—"}</td>
@@ -265,10 +273,21 @@ function renderAmcTable(list) {
         </div>
       </td>
     `;
+    const moreBtn = tr.querySelector(".amc-desc-more");
+    if (moreBtn) moreBtn.addEventListener("click", () => {
+      const open = moreBtn.previousElementSibling.classList.toggle("open");
+      moreBtn.textContent = open ? "Show less" : "Read more";
+      moreBtn.setAttribute("aria-expanded", String(open));
+    });
     tr.querySelectorAll("[data-action]").forEach(btn => {
       btn.addEventListener("click", () => handleAmcAction(btn.getAttribute("data-action"), e));
     });
     body.appendChild(tr);
+    // "Read more" is only needed when the two-line limit is really hiding something.
+    if (moreBtn) {
+      const desc = moreBtn.previousElementSibling;
+      moreBtn.style.display = desc.scrollHeight > desc.clientHeight + 1 ? "" : "none";
+    }
   });
 }
 
@@ -300,6 +319,7 @@ function loadAmcIntoForm(entry) {
   document.getElementById("amc_startDate").value = entry.startDate || "";
   document.getElementById("amc_endDate").value = entry.endDate || "";
   document.getElementById("amc_nextCycleDate").value = entry.nextCycleDate || "";
+  document.getElementById("amc_description").value = entry.description || "";
   document.getElementById("amcFormTitle").textContent = `Editing ${entry.clientName}`;
   document.getElementById("saveAmcBtn").textContent = "Update Contract";
   document.getElementById("cancelAmcEditBtn").style.display = "inline-flex";
@@ -313,6 +333,7 @@ function resetAmcForm() {
   document.getElementById("amc_startDate").value = "";
   document.getElementById("amc_endDate").value = "";
   document.getElementById("amc_nextCycleDate").value = "";
+  document.getElementById("amc_description").value = "";
   document.getElementById("amcFormTitle").textContent = "Add an AMC contract";
   document.getElementById("saveAmcBtn").textContent = "Save Contract";
   document.getElementById("cancelAmcEditBtn").style.display = "none";
@@ -337,12 +358,13 @@ async function saveAmcContract() {
   const startDate = document.getElementById("amc_startDate").value;
   const endDate = document.getElementById("amc_endDate").value;
   const nextCycleDate = document.getElementById("amc_nextCycleDate").value;
+  const description = document.getElementById("amc_description").value.trim(); // optional
 
   if (!clientName) { showToast("Client name is required.", "error"); return; }
   if (!startDate || !endDate) { showToast("Both start and end dates are required.", "error"); return; }
   if (endDate < startDate) { showToast("End date can't be before the start date.", "error"); return; }
 
-  const data = { clientName, cycle, startDate, endDate, nextCycleDate };
+  const data = { clientName, cycle, startDate, endDate, nextCycleDate, description };
   const wasEditing = !!editingAmcId;
   const btn = document.getElementById("saveAmcBtn");
   const original = btn.textContent;

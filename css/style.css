@@ -1206,3 +1206,16 @@ select:focus-visible, textarea:focus-visible {
 
 /* BOQ / Quotation form has 2 extra rate columns — let it scroll sideways on phones */
 @media (max-width: 860px) { #boqItemsTable { min-width: 900px; } }
+
+/* Contract description under the client name */
+.amc-desc {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  min-width: 200px; max-width: 340px; margin-top: 4px; white-space: pre-line; overflow-wrap: anywhere;
+  font-size: 0.82rem; line-height: 1.45; color: var(--muted);
+}
+.amc-desc.open { display: block; color: var(--ink-2); }
+.amc-desc-more {
+  padding: 2px 0; border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 0.78rem; font-weight: 600; color: var(--signal-deep);
+}
+.amc-desc-more:hover { text-decoration: underline; }
