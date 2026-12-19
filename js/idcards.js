@@ -312,7 +312,7 @@ function buildExportCardHTML() {
 
   return `
     <div class="id-card-header">
-      <img src="assets/logo.png" class="id-card-logo" alt="" />
+      <img src="assets/logo-badge.png" class="id-card-logo" alt="" />
       <div class="id-card-company-name">SRIKRITHANYA</div>
       <div class="id-card-company-sub">Private Limited</div>
     </div>
