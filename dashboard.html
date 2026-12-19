@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#150d0e" />
-<link rel="stylesheet" href="css/style.css?v=12" />
+<link rel="stylesheet" href="css/style.css?v=13" />
 </head>
 <body>
 
@@ -323,7 +323,7 @@
       <section id="historyView" style="display:none;">
         <div class="panel">
           <div class="search-bar">
-            <input type="text" id="historySearch" placeholder="Search by invoice no. or buyer name…" />
+            <input type="text" id="historySearch" placeholder="Search by invoice no., buyer name or quotation no…" />
           </div>
           <div style="overflow-x:auto;">
             <table class="history-table" id="historyTable">
@@ -735,7 +735,7 @@
           <div class="panel-head">
             <div>
               <h3>Saved BOQs &amp; Quotations</h3>
-              <div class="desc">Previously saved BOQs and quotations — edit, re-download, or delete.</div>
+              <div class="desc">Previously saved BOQs and quotations — edit, re-download, delete, or convert as an invoice.</div>
             </div>
           </div>
           <div class="search-bar">
@@ -752,6 +752,7 @@
                   <th>Date</th>
                   <th>Total</th>
                   <th>Created By</th>
+                  <th>Invoice</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -1699,6 +1700,35 @@
 </div>
 
 <!-- ================= Invoice Payment Modal ================= -->
+<div class="modal-overlay" id="convertInvoiceModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="cv_title">Convert as Invoice</h3>
+      <button class="modal-close" data-close="convertInvoiceModal">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="convert-summary">
+        <span id="cv_client"></span>
+        <strong id="cv_total"></strong>
+      </div>
+      <div class="field">
+        <label>Invoice No.</label>
+        <input type="text" id="cv_invoiceNo" placeholder="e.g. SRK001" autocomplete="off" />
+        <div class="hint" id="cv_lastNo"></div>
+      </div>
+      <div class="field">
+        <label>Invoice Date</label>
+        <input type="date" id="cv_invoiceDate" />
+      </div>
+      <div class="hint">The last saved version is converted, and stays in this list. You can edit the invoice later from Invoice History.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="convertInvoiceModal" style="width:auto;">Cancel</button>
+      <button class="btn btn-primary" id="confirmConvertBtn" style="width:auto;">Create Invoice</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="invoicePaymentModal">
   <div class="modal-box wide">
     <div class="modal-header">
@@ -1994,7 +2024,8 @@
 <script src="js/clients.js?v=11"></script>
 <script src="js/client-documents.js"></script>
 <script src="js/invoice.js?v=11"></script>
-<script src="js/boq.js?v=11"></script>
+<script src="js/boq.js?v=13"></script>
+<script src="js/quote-to-invoice.js?v=13"></script>
 <script src="js/deliverychallan.js?v=11"></script>
 <script src="js/voucher.js?v=9"></script>
 <script src="js/idcards.js?v=11"></script>
@@ -2003,10 +2034,10 @@
 <script src="js/invoice-payments.js"></script>
 <script src="js/employees.js"></script>
 <script src="js/suppliers.js"></script>
-<script src="js/history.js"></script>
+<script src="js/history.js?v=13"></script>
 <script src="js/staff.js"></script>
 <script src="js/finance.js"></script>
 <script src="js/item-suggest.js?v=12"></script>
-<script src="js/app.js?v=12"></script>
+<script src="js/app.js?v=13"></script>
 </body>
 </html>

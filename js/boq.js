@@ -391,7 +391,8 @@ function renderBoqList(list) {
       <td>${escapeHtml(b.clientName || "—")}</td>
       <td>${fmtDate(b.boqDate)}</td>
       <td>${fmtMoney(b.netTotal)}</td>
-      <td>${escapeHtml(b.createdBy || "—")}</td>
+      <td>${escapeHtml((b.createdBy || "—").split("@")[0])}</td>
+      <td>${convertButtonHtml(b)}</td>
       <td>
         <div class="row-actions">
           <button class="icon-btn" data-action="preview" title="Preview">👁</button>
@@ -409,6 +410,10 @@ function renderBoqList(list) {
 }
 
 function handleBoqListAction(action, b) {
+  if (action === "convert") {
+    handleConvertClick(b);
+    return;
+  }
   if (action === "preview") {
     openBoqPreview(b);
     return;

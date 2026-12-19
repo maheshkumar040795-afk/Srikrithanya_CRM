@@ -43,8 +43,10 @@ function renderHistory(list) {
       : `<span class="amt-expense">${fmtMoney(pending)}</span>`;
 
     const tr = document.createElement("tr");
+    if (inv.sourceBoqId) tr.classList.add("inv-from-quote");
+    if (inv.id === historyHighlightInvoiceId) tr.classList.add("inv-highlight");
     tr.innerHTML = `
-      <td><strong>${escapeHtml(inv.invoiceNo)}</strong></td>
+      <td><strong>${escapeHtml(inv.invoiceNo)}</strong>${invoiceSourceTagHtml(inv)}</td>
       <td>${escapeHtml(inv.buyerName || "—")}</td>
       <td>${fmtDate(inv.invoiceDate)}</td>
       <td>${fmtMoney(inv.netTotal)}</td>
@@ -68,6 +70,13 @@ function renderHistory(list) {
     });
     body.appendChild(tr);
   });
+
+  // Arrived here from "Convert as Invoice" / "View Invoice" — bring that row into view once.
+  const target = body.querySelector(".inv-highlight");
+  if (target) {
+    historyHighlightInvoiceId = null;
+    target.scrollIntoView({ block: "center" });
+  }
 }
 
 function handleHistoryAction(action, inv) {
@@ -110,6 +119,7 @@ function handleHistoryAction(action, inv) {
     if (!confirm(`Delete invoice ${inv.invoiceNo}? This can't be undone.`)) return;
     db.collection("invoices").doc(inv.id).delete().then(() => {
       showToast("Invoice deleted.", "success");
+      releaseConvertedQuote(inv);
       loadHistory();
     }).catch(err => {
       console.error(err);
@@ -125,7 +135,8 @@ function wireHistorySearch() {
     if (!q) { renderHistory(allInvoices); return; }
     renderHistory(allInvoices.filter(inv =>
       (inv.invoiceNo || "").toLowerCase().includes(q) ||
-      (inv.buyerName || "").toLowerCase().includes(q)
+      (inv.buyerName || "").toLowerCase().includes(q) ||
+      (inv.sourceBoqNo || "").toLowerCase().includes(q)
     ));
   });
 }

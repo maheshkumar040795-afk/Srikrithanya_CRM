@@ -889,6 +889,35 @@ select:focus-visible, textarea:focus-visible {
 .pill.doc-boq { background: var(--success-bg); color: var(--success); }
 .pill.doc-quotation { background: var(--info-bg); color: var(--info); }
 
+/* ---------------- Quote → Invoice ---------------- */
+@media (max-width: 1500px) {
+  #boqListTable th, #boqListTable td, #historyTable th, #historyTable td { padding-left: 8px; padding-right: 8px; }
+  #boqListTable .row-actions, #historyTable .row-actions { gap: 4px; }
+}
+.pill.from-quote { background: var(--info-bg); color: var(--info); margin-top: 5px; font-size: 0.7rem; padding: 2px 8px; }
+.history-table tbody tr.inv-from-quote td { background: #f6f9fe; }
+.history-table tbody tr.inv-from-quote:hover td { background: #edf3fc; }
+.history-table tbody tr.inv-from-quote td:first-child { box-shadow: inset 3px 0 0 var(--info); }
+@media (prefers-reduced-motion: no-preference) {
+  .history-table tbody tr.inv-highlight td { animation: inv-highlight 2.6s ease-out; }
+}
+@keyframes inv-highlight { 0%, 45% { background-color: #cfe0fb; } }
+.convert-btn {
+  font: inherit; font-size: 0.8rem; font-weight: 600; white-space: nowrap; cursor: pointer;
+  height: 34px; padding: 0 12px; border-radius: 8px;
+  color: var(--info); background: var(--info-bg); border: 1px solid #c8d7f0;
+  transition: background 0.15s, border-color 0.15s;
+}
+.convert-btn:hover { background: #dbe6f7; border-color: #a9c1e8; }
+.convert-btn.done { color: var(--success); background: var(--success-bg); border-color: #bfe2cd; }
+.convert-btn.done:hover { border-color: var(--success); }
+.convert-summary {
+  display: flex; justify-content: space-between; gap: 16px; align-items: baseline;
+  padding: 12px 14px; margin-bottom: 16px; border-radius: var(--radius-sm);
+  background: var(--surface-2); border: 1px solid var(--line);
+}
+.convert-summary strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
 /* ---------------- Toasts ---------------- */
 .toast-stack { position: fixed; bottom: 24px; right: 24px; display: flex; flex-direction: column; gap: 10px; z-index: 2000; max-width: min(420px, calc(100vw - 32px)); }
 .toast {

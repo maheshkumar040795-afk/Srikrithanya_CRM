@@ -198,6 +198,7 @@ function closeSidebar() {
   });
   wireBoqClientAutocomplete();
   wireBoqSearch();
+  wireConvertModal();
   startNewBoq();
 
   // Delivery Challan
