@@ -393,6 +393,7 @@ function wireChallanClientAutocomplete() {
     if (!client) return;
     input.value = client.name || "";
     document.getElementById("dc_clientAddress").value = client.address || "";
+    applyClientGstin("dc_clientGstin", client);
     if (client.contact) document.getElementById("dc_clientPhone").value = client.contact;
     else if (client.email) document.getElementById("dc_clientPhone").value = client.email;
   };

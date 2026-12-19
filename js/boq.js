@@ -460,6 +460,7 @@ function wireBoqClientAutocomplete() {
     if (!client) return;
     input.value = client.name || "";
     document.getElementById("b_clientAddress").value = client.address || "";
+    applyClientGstin("b_clientGstin", client);
     if (client.contact) document.getElementById("b_clientContact").value = client.contact;
     else if (client.email) document.getElementById("b_clientContact").value = client.email;
   };

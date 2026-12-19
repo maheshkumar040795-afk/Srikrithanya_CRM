@@ -392,9 +392,15 @@
               <input type="text" id="c_bankAccount" placeholder="Account number" />
             </div>
           </div>
-          <div class="field" style="max-width:280px;">
-            <label>IFSC Code</label>
-            <input type="text" id="c_ifsc" placeholder="e.g. HDFC0001234" />
+          <div class="field-row">
+            <div class="field">
+              <label>IFSC Code</label>
+              <input type="text" id="c_ifsc" placeholder="e.g. HDFC0001234" />
+            </div>
+            <div class="field">
+              <label>GST Number (optional)</label>
+              <input type="text" id="c_gstin" placeholder="e.g. 33XXXXXXXXXXXZX" autocomplete="off" />
+            </div>
           </div>
           <div class="action-bar" style="margin-top:4px;">
             <button class="btn btn-primary" id="saveClientBtn" style="width:auto;">Save Client</button>
@@ -410,7 +416,7 @@
             </div>
           </div>
           <div class="search-bar">
-            <input type="text" id="clientSearch" placeholder="Search by client name or client ID…" />
+            <input type="text" id="clientSearch" placeholder="Search by client name, client ID or GST number…" />
           </div>
           <div style="overflow-x:auto;">
             <table class="history-table" id="clientsTable">
@@ -421,6 +427,7 @@
                   <th>Address</th>
                   <th>Email</th>
                   <th>Contact</th>
+                  <th>GST No.</th>
                   <th>Bank</th>
                   <th>Actions</th>
                 </tr>
@@ -1984,11 +1991,11 @@
 <script src="js/util.js?v=10"></script>
 <script src="js/pdf-pages.js?v=6"></script>
 <script src="js/auth.js"></script>
-<script src="js/clients.js"></script>
+<script src="js/clients.js?v=11"></script>
 <script src="js/client-documents.js"></script>
-<script src="js/invoice.js?v=10"></script>
-<script src="js/boq.js?v=10"></script>
-<script src="js/deliverychallan.js?v=9"></script>
+<script src="js/invoice.js?v=11"></script>
+<script src="js/boq.js?v=11"></script>
+<script src="js/deliverychallan.js?v=11"></script>
 <script src="js/voucher.js?v=9"></script>
 <script src="js/idcards.js?v=11"></script>
 <script src="js/amc.js"></script>

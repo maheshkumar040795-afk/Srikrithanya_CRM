@@ -516,6 +516,7 @@ function applyClientToBuyerFields(clientId) {
   if (!client) return;
   document.getElementById("f_buyerName").value = client.name || "";
   document.getElementById("f_buyerAddress").value = client.address || "";
+  applyClientGstin("f_buyerGstin", client);
   if (client.email) document.getElementById("f_buyerEmail").value = client.email;
   if (client.contact) document.getElementById("f_buyerPhone").value = client.contact;
 }

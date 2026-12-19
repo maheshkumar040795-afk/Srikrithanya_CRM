@@ -21,6 +21,16 @@ async function loadClientsCache() {
   return clientsCache;
 }
 
+/** Fills a document's GSTIN field from the picked client (Invoice, BOQ/Quotation, Challan).
+ *  If the client has no GST number saved, a hand-typed value is kept, but a number left
+ *  over from a previously picked client is cleared so it can't print on the wrong document. */
+function applyClientGstin(inputId, client) {
+  const input = document.getElementById(inputId);
+  if (client.gstin) { input.value = client.gstin; return; }
+  const current = input.value.trim().toUpperCase();
+  if (current && (clientsCache || []).some(c => c.id !== client.id && c.gstin === current)) input.value = "";
+}
+
 async function loadClientsList() {
   const body = document.getElementById("clientsBody");
   const empty = document.getElementById("clientsEmpty");
@@ -57,6 +67,7 @@ function renderClientsTable(list) {
       <td>${escapeHtml(c.address || "—")}</td>
       <td>${escapeHtml(c.email || "—")}</td>
       <td>${escapeHtml(c.contact || "—")}</td>
+      <td>${escapeHtml(c.gstin || "—")}</td>
       <td>${escapeHtml(bank || "—")}</td>
       <td>
         <div class="row-actions">
@@ -105,6 +116,7 @@ function loadClientIntoForm(client) {
   document.getElementById("c_bankName").value = client.bankName || "";
   document.getElementById("c_bankAccount").value = client.bankAccount || "";
   document.getElementById("c_ifsc").value = client.ifsc || "";
+  document.getElementById("c_gstin").value = client.gstin || "";
   document.getElementById("clientFormTitle").textContent = `Editing ${client.name}`;
   document.getElementById("saveClientBtn").textContent = "Update Client";
   document.getElementById("cancelClientEditBtn").style.display = "inline-flex";
@@ -113,7 +125,7 @@ function loadClientIntoForm(client) {
 
 function resetClientForm() {
   editingClientId = null;
-  ["c_clientId", "c_name", "c_address", "c_email", "c_contact", "c_bankName", "c_bankAccount", "c_ifsc"].forEach(id => {
+  ["c_clientId", "c_name", "c_address", "c_email", "c_contact", "c_bankName", "c_bankAccount", "c_ifsc", "c_gstin"].forEach(id => {
     document.getElementById(id).value = "";
   });
   document.getElementById("clientFormTitle").textContent = "Onboard a client";
@@ -133,7 +145,8 @@ async function saveClient() {
     contact: document.getElementById("c_contact").value.trim(),
     bankName: document.getElementById("c_bankName").value.trim(),
     bankAccount: document.getElementById("c_bankAccount").value.trim(),
-    ifsc: document.getElementById("c_ifsc").value.trim().toUpperCase()
+    ifsc: document.getElementById("c_ifsc").value.trim().toUpperCase(),
+    gstin: document.getElementById("c_gstin").value.replace(/\s+/g, "").toUpperCase() // optional
   };
 
   const wasEditing = !!editingClientId;
@@ -157,6 +170,9 @@ async function saveClient() {
       }));
       showToast("Client saved.", "success");
     }
+    if (data.gstin && data.gstin.length !== 15) {
+      showToast("Saved, but the GST number is not 15 characters. Please check it.", "error");
+    }
     resetClientForm();
     await loadClientsList(); // refreshes clientsCache too, so the invoice builder's autocomplete picks it up
   } catch (err) {
@@ -172,6 +188,6 @@ function wireClientSearch() {
   const input = document.getElementById("clientSearch");
   input.addEventListener("input", () => {
     const q = input.value.trim().toLowerCase();
-    renderClientsTable(q ? clientsCache.filter(c => (c.name || "").toLowerCase().includes(q) || (c.clientId || "").toLowerCase().includes(q)) : clientsCache);
+    renderClientsTable(q ? clientsCache.filter(c => (c.name || "").toLowerCase().includes(q) || (c.clientId || "").toLowerCase().includes(q) || (c.gstin || "").toLowerCase().includes(q)) : clientsCache);
   });
 }
