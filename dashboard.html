@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#150d0e" />
-<link rel="stylesheet" href="css/style.css?v=13" />
+<link rel="stylesheet" href="css/style.css?v=14" />
 </head>
 <body>
 
@@ -648,20 +648,27 @@
           <div class="panel-head">
             <div>
               <h3>Items</h3>
-              <div class="desc">Unit Rate = Material Rate + Labour Rate · Amount = Qty × Unit Rate. Set the GST % below — it's split evenly into CGST + SGST. Use + on any row to insert a new item above it.</div>
+              <div class="desc"><span id="b_rateFormula">Amount = Qty × Rate.</span> Choose the GST type and % below. Use + on any row to insert a new item above it.</div>
             </div>
+            <details class="column-chooser" id="b_columnChooser">
+              <summary>Columns</summary>
+              <div class="column-chooser-menu">
+                <label><input type="checkbox" id="b_showLabour" /> Labour Rate</label>
+              </div>
+            </details>
           </div>
 
           <div class="items-table-wrap">
-            <table class="items-table" id="boqItemsTable">
+            <table class="items-table" id="boqItemsTable" data-labour="off">
               <thead>
                 <tr>
                   <th class="col-sl">#</th>
                   <th>Description of Work / Item</th>
+                  <th class="col-hsn">HSN / SAC</th>
                   <th class="col-unit">Unit</th>
                   <th class="col-qty">Qty</th>
-                  <th class="col-rate">Material Rate (₹)</th>
-                  <th class="col-rate">Labour Rate (₹)</th>
+                  <th class="col-rate" id="b_rateHeading">Rate (₹)</th>
+                  <th class="col-rate col-labour">Labour Rate (₹)</th>
                   <th class="col-unitrate">Unit Rate (₹)</th>
                   <th class="col-amt">Amount (₹)</th>
                   <th class="col-row-actions"><span class="visually-hidden">Row actions</span></th>
@@ -2024,7 +2031,7 @@
 <script src="js/clients.js?v=11"></script>
 <script src="js/client-documents.js"></script>
 <script src="js/invoice.js?v=11"></script>
-<script src="js/boq.js?v=13"></script>
+<script src="js/boq.js?v=14"></script>
 <script src="js/quote-to-invoice.js?v=13"></script>
 <script src="js/deliverychallan.js?v=11"></script>
 <script src="js/voucher.js?v=9"></script>
@@ -2038,6 +2045,6 @@
 <script src="js/staff.js"></script>
 <script src="js/finance.js"></script>
 <script src="js/item-suggest.js?v=12"></script>
-<script src="js/app.js?v=13"></script>
+<script src="js/app.js?v=14"></script>
 </body>
 </html>

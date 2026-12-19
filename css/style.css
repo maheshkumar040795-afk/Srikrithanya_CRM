@@ -533,6 +533,32 @@ select:focus-visible, textarea:focus-visible {
 .items-table .col-hsn { width: 112px; }
 .items-table .col-unitrate { width: 110px; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); padding-right: 10px; white-space: nowrap; }
 #boqItemsTable th.col-rate, #boqItemsTable th.col-unitrate { white-space: normal; line-height: 1.25; }
+#boqItemsTable[data-labour="off"] .col-labour, #boqItemsTable[data-labour="off"] .col-unitrate { display: none; }
+#boqItemsTable .col-hsn { width: 108px; }
+/* Columns menu above the BOQ / Quotation items */
+.column-chooser { position: relative; flex-shrink: 0; }
+.column-chooser summary {
+  list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px;
+  font-size: 0.84rem; font-weight: 600; color: var(--ink-2); white-space: nowrap;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px;
+}
+.column-chooser summary::-webkit-details-marker { display: none; }
+.column-chooser summary::after {
+  content: ""; width: 7px; height: 7px; margin-top: -4px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg);
+}
+.column-chooser summary:hover { background: var(--surface-2); color: var(--ink); }
+.column-chooser summary:focus-visible { outline: none; box-shadow: var(--ring); }
+.column-chooser-menu {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; min-width: 180px; padding: 6px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow-lg);
+}
+.column-chooser-menu label {
+  display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 7px; cursor: pointer;
+  font-size: 0.88rem; font-weight: 500; color: var(--ink);
+}
+.column-chooser-menu label:hover { background: #fbeff0; }
+.column-chooser-menu input { width: 16px; height: 16px; margin: 0; accent-color: var(--signal); }
 #boqItemsTable .col-unit { width: 72px; }
 #boqItemsTable .col-qty { width: 76px; }
 #boqItemsTable .col-rate { width: 92px; }

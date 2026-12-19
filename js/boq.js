@@ -7,7 +7,7 @@
 // ============================================================
 
 let currentBoqId = null;
-let boqItemRows = []; // [{ id, description, unit, qty, materialRate, labourRate, rate }]
+let boqItemRows = []; // [{ id, description, hsn, unit, qty, materialRate, labourRate, rate }]
 
 // Unit Rate = Material Rate + Labour Rate; Amount = Qty × Unit Rate.
 // `rate` is kept on every item (= unit rate) so older code / records keep working.
@@ -34,6 +34,7 @@ function addBoqItemRow(prefill) {
   const row = Object.assign({
     id: uid("boqitem"),
     description: "",
+    hsn: "",
     unit: "",
     qty: 1,
     materialRate: 0,
@@ -50,7 +51,7 @@ function addBoqItemRow(prefill) {
 function insertBoqItemRowAbove(id) {
   const idx = boqItemRows.findIndex(r => r.id === id);
   if (idx < 0) return;
-  boqItemRows.splice(idx, 0, { id: uid("boqitem"), description: "", unit: "", qty: 1, materialRate: 0, labourRate: 0, rate: 0 });
+  boqItemRows.splice(idx, 0, { id: uid("boqitem"), description: "", hsn: "", unit: "", qty: 1, materialRate: 0, labourRate: 0, rate: 0 });
   renderBoqItemsTable();
   focusNewItemRow("boqItemsBody", idx);
 }
@@ -70,10 +71,11 @@ function renderBoqItemsTable() {
     tr.innerHTML = `
       <td class="col-sl">${idx + 1}</td>
       <td><input type="text" value="${escapeHtml(row.description)}" placeholder="e.g. Supply and installation of fire hydrant piping" data-field="description" data-id="${row.id}" /></td>
+      <td class="col-hsn"><input type="text" value="${escapeHtml(row.hsn || "")}" placeholder="HSN/SAC" data-field="hsn" data-id="${row.id}" /></td>
       <td class="col-unit"><input type="text" value="${escapeHtml(row.unit)}" placeholder="Rmt / No / LS" data-field="unit" data-id="${row.id}" /></td>
       <td class="col-qty"><input type="number" min="0" step="1" value="${row.qty}" data-field="qty" data-id="${row.id}" /></td>
-      <td class="col-rate"><input type="number" min="0" step="0.01" value="${row.materialRate}" data-field="materialRate" data-id="${row.id}" aria-label="Material rate" /></td>
-      <td class="col-rate"><input type="number" min="0" step="0.01" value="${row.labourRate}" data-field="labourRate" data-id="${row.id}" aria-label="Labour rate" /></td>
+      <td class="col-rate"><input type="number" min="0" step="0.01" value="${row.materialRate}" data-field="materialRate" data-id="${row.id}" aria-label="Rate" /></td>
+      <td class="col-rate col-labour"><input type="number" min="0" step="0.01" value="${row.labourRate}" data-field="labourRate" data-id="${row.id}" aria-label="Labour rate" /></td>
       <td class="col-unitrate">${fmtMoney(boqUnitRate(row))}</td>
       <td class="col-amt">${fmtMoney(amount)}</td>
       <td class="col-row-actions">
@@ -108,6 +110,44 @@ function renderBoqItemsTable() {
   });
 
   recalcBoqTotals();
+}
+
+// ---------------- Optional Labour Rate column ----------------
+// Off by default: one "Rate" column on the form and the printed document. Ticking
+// Columns → Labour Rate splits it into Material Rate + Labour Rate = Unit Rate.
+// The choice is saved with each BOQ/Quotation (showLabour).
+
+function isBoqLabourShown() {
+  return document.getElementById("b_showLabour").checked;
+}
+
+function setBoqLabourShown(show) {
+  document.getElementById("b_showLabour").checked = show;
+  document.getElementById("boqItemsTable").setAttribute("data-labour", show ? "on" : "off");
+  document.getElementById("b_rateHeading").textContent = show ? "Material Rate (₹)" : "Rate (₹)";
+  document.getElementById("b_rateFormula").textContent = show
+    ? "Unit Rate = Material Rate + Labour Rate · Amount = Qty × Unit Rate."
+    : "Amount = Qty × Rate.";
+}
+
+function wireBoqColumnChooser() {
+  const chooser = document.getElementById("b_columnChooser");
+  document.getElementById("b_showLabour").addEventListener("change", (e) => {
+    const show = e.target.checked;
+    if (!show && boqItemRows.some(r => Number(r.labourRate))) {
+      // A hidden labour rate must not stay inside the totals, so it is removed, not just hidden.
+      if (!confirm("This will remove the labour rates you entered, and the total will change. Continue?")) {
+        e.target.checked = true;
+        return;
+      }
+      boqItemRows.forEach(r => { r.labourRate = 0; r.rate = boqUnitRate(r); });
+    }
+    setBoqLabourShown(show);
+    renderBoqItemsTable();
+    chooser.open = false;
+  });
+  document.addEventListener("click", (e) => { if (!chooser.contains(e.target)) chooser.open = false; });
+  chooser.addEventListener("keydown", (e) => { if (e.key === "Escape") chooser.open = false; });
 }
 
 // ---------------- GST type (IGST / CGST+SGST / Exempted) ----------------
@@ -231,6 +271,7 @@ function resetBoqForm(newNumber) {
   document.getElementById("b_igstPercent").value = 18;
   document.getElementById("b_discountPercent").value = 0;
   updateBoqGstTypeUI();
+  setBoqLabourShown(false);
   setTermsState("b", false, "");
   addBoqItemRow();
 }
@@ -252,8 +293,9 @@ function collectBoqFormData() {
     clientAddress: document.getElementById("b_clientAddress").value,
     clientContact: document.getElementById("b_clientContact").value,
     clientGstin: document.getElementById("b_clientGstin").value,
+    showLabour: isBoqLabourShown(),
     items: boqItemRows.map(r => ({
-      description: r.description, unit: r.unit, qty: Number(r.qty) || 0,
+      description: r.description, hsn: String(r.hsn || "").trim(), unit: r.unit, qty: Number(r.qty) || 0,
       materialRate: Number(r.materialRate) || 0,
       labourRate: Number(r.labourRate) || 0,
       rate: boqUnitRate(r),          // Unit Rate
@@ -305,6 +347,8 @@ function loadBoqIntoForm(data, docId) {
   // BOQs/Quotations saved before T&C existed have no terms fields — treat as off.
   setTermsState("b", !!(data.termsEnabled && data.termsText), data.termsText || "");
   boqItemRows = (data.items || []).map(it => Object.assign({ id: uid("boqitem") }, normalizeBoqItem(it)));
+  // Saved before the column was optional: show it only if labour was actually charged.
+  setBoqLabourShown(data.showLabour != null ? !!data.showLabour : boqItemRows.some(r => Number(r.labourRate)));
   if (boqItemRows.length === 0) addBoqItemRow();
   else renderBoqItemsTable();
 }
@@ -525,15 +569,20 @@ function renderBoqGstRowsHtml(data) {
 function renderBoqHTML(data) {
   const meta = getBoqDocMeta(data.docType);
   const money = v => Number(v || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  // BOQs/Quotations saved before the Material / Labour split keep their original
-  // single "Rate" layout, so documents already sent to clients print unchanged.
-  const split = (data.items || []).some(it => it.materialRate !== undefined || it.labourRate !== undefined);
+  // Material / Labour / Unit Rate columns print only when Labour Rate was switched on.
+  // Documents saved before these options existed (no showLabour / no hsn) keep the layout
+  // they had, so anything already sent to a client prints unchanged.
+  const split = data.showLabour != null
+    ? !!data.showLabour
+    : (data.items || []).some(it => it.materialRate !== undefined || it.labourRate !== undefined);
+  const withHsn = (data.items || []).some(it => it.hsn !== undefined);
   const itemsHtml = (data.items || []).map((it, idx) => {
     const n = split ? normalizeBoqItem(it) : it;
     return `
     <tr>
       <td class="center">${idx + 1}</td>
       <td>${escapeHtml(it.description)}</td>
+      ${withHsn ? `<td class="center">${escapeHtml(it.hsn || "")}</td>` : ""}
       <td class="center">${escapeHtml(it.unit)}</td>
       <td class="center">${it.qty}</td>
       ${split ? `
@@ -546,9 +595,11 @@ function renderBoqHTML(data) {
     </tr>
   `;
   }).join("");
+  const hsnHead = withHsn ? `<th style="width:58px;">HSN / SAC</th>` : "";
   const headHtml = split ? `
           <th style="width:28px;">Sl No</th>
           <th>Description of Work / Item</th>
+          ${hsnHead}
           <th style="width:44px;">Unit</th>
           <th style="width:40px;">Qty</th>
           <th style="width:76px;">Material Rate</th>
@@ -557,6 +608,7 @@ function renderBoqHTML(data) {
           <th style="width:88px;">Amount</th>` : `
           <th style="width:28px;">Sl No</th>
           <th>Description of Work / Item</th>
+          ${hsnHead}
           <th style="width:60px;">Unit</th>
           <th style="width:50px;">Qty</th>
           <th style="width:80px;">Rate</th>

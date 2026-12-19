@@ -192,6 +192,7 @@ function closeSidebar() {
   document.getElementById("downloadBoqPdfBtn").addEventListener("click", () => downloadBoqPdf());
   wireBoqDocTypeControl();
   wireBoqGstTypeControls();
+  wireBoqColumnChooser();
   wireTermsToggle("b", () => {
     const dt = document.getElementById("b_docType").value || "BOQ";
     return fetchLastTermsFrom("boqs", x => (x.docType === "QUOTATION" ? "QUOTATION" : "BOQ") === dt);
