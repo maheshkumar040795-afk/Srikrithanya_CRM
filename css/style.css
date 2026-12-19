@@ -271,6 +271,8 @@ select:focus-visible, textarea:focus-visible {
 @media (prefers-reduced-motion: no-preference) {
   .autocomplete-list.open { animation: pop-in 0.16s var(--ease-out); }
 }
+/* Item suggestions (Invoice / BOQ tables) — placed by js/item-suggest.js */
+.item-suggest-list { position: fixed; top: 0; right: auto; margin-top: 0; z-index: 60; }
 .autocomplete-item { padding: 10px 12px; cursor: pointer; border-radius: 7px; }
 .autocomplete-item + .autocomplete-item { margin-top: 2px; }
 .autocomplete-item:hover, .autocomplete-item.active { background: #fbeff0; }

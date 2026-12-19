@@ -130,6 +130,7 @@ function closeSidebar() {
   document.getElementById("cancelClientEditBtn").addEventListener("click", resetClientForm);
   wireClientSearch();
   document.getElementById("uploadClientDocumentBtn").addEventListener("click", uploadClientDocument);
+  ensureSupplierItems(); // same idea for the item suggestions (the Google Sheet takes a few seconds)
   loadClientsCache().then(populateAmcClientDatalist).catch(() => {}); // warms the cache early so the invoice/AMC autocompletes are instant
 
   // ID Cards
@@ -181,6 +182,7 @@ function closeSidebar() {
   document.getElementById("downloadSupplierPdfBtn").addEventListener("click", downloadSupplierPricesPdf);
   document.getElementById("downloadSupplierExcelBtn").addEventListener("click", downloadSupplierPricesExcel);
   wireSupplierSearch();
+  wireItemSuggestions(); // Invoice + BOQ item descriptions suggest from the Suppliers list
 
   // BOQ
   document.getElementById("addBoqRowBtn").addEventListener("click", () => addBoqItemRow());
