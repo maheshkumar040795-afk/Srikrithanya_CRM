@@ -20,8 +20,11 @@ function buildInvoiceFromBoq(boq, boqId, invoiceNo, invoiceDate) {
 
   // Quotes saved before GST types existed used one "GST %", split evenly into CGST + SGST.
   const legacyHalf = !boq.gstType && boq.gstPercent != null ? Number(boq.gstPercent) / 2 : null;
-  const gstType = boq.gstType || "CGST_SGST";
-  const pct = (value, fallback) => Number(legacyHalf != null ? legacyHalf : (value != null ? value : fallback)) || 0;
+  // A quote that said "GST: Will be added" becomes a normal CGST + SGST invoice (9% + 9%,
+  // editable afterwards), since a tax invoice has to show the GST actually charged.
+  const gstType = !boq.gstType || boq.gstType === "WILL_BE_ADDED" ? "CGST_SGST" : boq.gstType;
+  const later = boq.gstType === "WILL_BE_ADDED";
+  const pct = (value, fallback) => Number(legacyHalf != null ? legacyHalf : (value != null && !later ? value : fallback)) || 0;
   const igstPercent = gstType === "IGST" ? Number(boq.igstPercent != null ? boq.igstPercent : 18) || 0 : 0;
   const cgstPercent = gstType === "CGST_SGST" ? pct(boq.cgstPercent, 9) : 0;
   const sgstPercent = gstType === "CGST_SGST" ? pct(boq.sgstPercent, 9) : 0;

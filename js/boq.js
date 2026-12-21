@@ -158,6 +158,8 @@ function updateBoqGstTypeUI() {
   document.getElementById("b_igstRow").style.display = gstType === "IGST" ? "" : "none";
   document.getElementById("b_cgstRow").style.display = gstType === "CGST_SGST" ? "" : "none";
   document.getElementById("b_sgstRow").style.display = gstType === "CGST_SGST" ? "" : "none";
+  document.getElementById("b_gstLaterRow").style.display = gstType === "WILL_BE_ADDED" ? "" : "none";
+  document.getElementById("b_totalLabel").textContent = gstType === "WILL_BE_ADDED" ? "Total (excluding GST)" : "Total (Net Amount)";
 }
 
 function wireBoqGstTypeControls() {
@@ -188,7 +190,7 @@ function recalcBoqTotals() {
     cgst = taxable * cgstPercent / 100;
     sgst = taxable * sgstPercent / 100;
   }
-  // EXEMPTED — igst/cgst/sgst all stay 0
+  // EXEMPTED / WILL_BE_ADDED — no GST in this total (WILL_BE_ADDED prints "GST: Will be added")
 
   const total = taxable + igst + cgst + sgst;
 
@@ -558,6 +560,9 @@ function renderBoqGstRowsHtml(data) {
   if (gstType === "EXEMPTED") {
     return `<tr><td class="lbl-cell">GST</td><td class="val-cell">Exempted (₹0.00)</td></tr>`;
   }
+  if (gstType === "WILL_BE_ADDED") {
+    return `<tr><td class="lbl-cell">GST</td><td class="val-cell">Will be added</td></tr>`;
+  }
   const cgstPercent = data.cgstPercent != null ? data.cgstPercent : (data.gstPercent != null ? data.gstPercent / 2 : 9);
   const sgstPercent = data.sgstPercent != null ? data.sgstPercent : (data.gstPercent != null ? data.gstPercent / 2 : 9);
   return `
@@ -659,9 +664,9 @@ function renderBoqHTML(data) {
       ${renderDiscountPrintRowsHtml(data)}
       <tr><td class="lbl-cell">Taxable Value</td><td class="val-cell">₹${Number(data.taxableValue).toLocaleString("en-IN", { minimumFractionDigits: 2 })}</td></tr>
       ${renderBoqGstRowsHtml(data)}
-      <tr><td class="lbl-cell" style="font-size:12.5px;">Total (Net Amount)</td><td class="val-cell" style="font-size:12.5px;">₹${Number(data.netTotal).toLocaleString("en-IN", { minimumFractionDigits: 2 })}</td></tr>
+      <tr><td class="lbl-cell" style="font-size:12.5px;">${data.gstType === "WILL_BE_ADDED" ? "Total (excluding GST)" : "Total (Net Amount)"}</td><td class="val-cell" style="font-size:12.5px;">₹${Number(data.netTotal).toLocaleString("en-IN", { minimumFractionDigits: 2 })}</td></tr>
     </table>
-    <div class="words-cell"><strong>Net Amount in Words:</strong> ${escapeHtml(data.netAmountWords)}</div>
+    <div class="words-cell"><strong>${data.gstType === "WILL_BE_ADDED" ? "Amount in Words (excluding GST):" : "Net Amount in Words:"}</strong> ${escapeHtml(data.netAmountWords)}</div>
     ${renderTermsPrintHtml(data)}
 
     <table class="bank-table">

@@ -685,6 +685,7 @@
               <option value="CGST_SGST">CGST / SGST</option>
               <option value="IGST">IGST</option>
               <option value="EXEMPTED">Exempted</option>
+              <option value="WILL_BE_ADDED">Will be added</option>
             </select>
           </div>
 
@@ -716,7 +717,8 @@
               <tr id="b_igstRow" style="display:none;"><td id="b_igstLabel">IGST @ 18%</td><td id="b_igst">₹0.00</td></tr>
               <tr id="b_cgstRow"><td id="b_cgstLabel">CGST @ 9%</td><td id="b_cgst">₹0.00</td></tr>
               <tr id="b_sgstRow"><td id="b_sgstLabel">SGST @ 9%</td><td id="b_sgst">₹0.00</td></tr>
-              <tr class="grand-total"><td>Total (Net Amount)</td><td id="b_total">₹0.00</td></tr>
+              <tr id="b_gstLaterRow" style="display:none;"><td>GST</td><td>Will be added</td></tr>
+              <tr class="grand-total"><td id="b_totalLabel">Total (Net Amount)</td><td id="b_total">₹0.00</td></tr>
             </table>
           </div>
           <div class="words-line" id="b_words">Amount in words: —</div>
@@ -2035,8 +2037,8 @@
 <script src="js/clients.js?v=11"></script>
 <script src="js/client-documents.js"></script>
 <script src="js/invoice.js?v=11"></script>
-<script src="js/boq.js?v=14"></script>
-<script src="js/quote-to-invoice.js?v=13"></script>
+<script src="js/boq.js?v=16"></script>
+<script src="js/quote-to-invoice.js?v=16"></script>
 <script src="js/deliverychallan.js?v=11"></script>
 <script src="js/voucher.js?v=9"></script>
 <script src="js/idcards.js?v=11"></script>
